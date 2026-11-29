@@ -2,7 +2,9 @@
 
 A full-stack task manager built with **React**, **Node.js + Express** and **PostgreSQL**, following a **3-tier architecture**.
 
-**Live demo:** _coming soon (see [Deployment](#deployment))_
+**Live demo:** [https://task-manager-web-mv48.onrender.com](https://task-manager-web-mv48.onrender.com)
+
+> Hosted on Render's free plan: the first request after a period of inactivity can take about a minute while the API wakes up.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Saksham-Kankani/task-manager)
 

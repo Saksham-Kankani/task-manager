@@ -1,0 +1,56 @@
+# Render Blueprint: deploys all 3 tiers with one click
+# https://render.com/docs/blueprint-spec
+
+databases:
+  # Tier 3: Data
+  - name: task-manager-db
+    plan: free
+    databaseName: task_manager
+    user: task_manager_user
+
+services:
+  # Tier 2: Application (Express API)
+  - type: web
+    name: task-manager-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: task-manager-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      # Allow the frontend's URL in CORS
+      - key: CLIENT_URL
+        fromService:
+          type: web
+          name: task-manager-web
+          property: host
+
+  # Tier 1: Presentation (React static site)
+  - type: web
+    name: task-manager-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # Send every URL to index.html so React Router can handle /login, /register etc.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: task-manager-api
+          property: host

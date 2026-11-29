@@ -2,6 +2,10 @@
 
 A full-stack task manager built with **React**, **Node.js + Express** and **PostgreSQL**, following a **3-tier architecture**.
 
+**Live demo:** _coming soon (see [Deployment](#deployment))_
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Saksham-Kankani/task-manager)
+
 ## Architecture
 
 ```
@@ -88,6 +92,29 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
+> The backend creates the tables automatically when it starts, so `npm run db:init` is optional.
+
+## Deployment
+
+The app deploys to [Render](https://render.com) with one click, using the blueprint in [`render.yaml`](render.yaml). It creates all 3 tiers:
+
+| Tier | Render service | Notes |
+|---|---|---|
+| Presentation | `task-manager-web` (static site) | React build, all routes rewritten to `index.html` |
+| Application | `task-manager-api` (Node web service) | `JWT_SECRET` generated automatically, health check at `/api/health` |
+| Data | `task-manager-db` (PostgreSQL) | Tables created on first start |
+
+Steps:
+1. Click the **Deploy to Render** button above and sign in with GitHub.
+2. Click **Apply**. Render builds the database, API and frontend (about 5 minutes).
+3. Open the `task-manager-web` service and use its URL, e.g. `https://task-manager-web.onrender.com`.
+
+The services link to each other automatically: the frontend gets the API's host (`VITE_API_HOST`) and the API allows the frontend's host in CORS (`CLIENT_URL`).
+
+Free plan limits:
+- The API sleeps after 15 minutes without traffic, so the first request after that takes about a minute.
+- A free Render PostgreSQL database expires after 30 days unless you upgrade it.
+
 ## Environment variables
 
 **backend/.env**
@@ -97,6 +124,8 @@ npm run dev               # http://localhost:5173
 | `PORT` | API port (default 5000) |
 | `NODE_ENV` | `development` / `production` |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection |
+| `DATABASE_URL` | Optional: one connection string instead of the `DB_*` values (used on Render) |
+| `DB_SSL` | Optional: `true` if the database requires SSL (e.g. Neon, Supabase) |
 | `JWT_SECRET` | Secret used to sign tokens (use a long random string) |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `1d` |
 | `CLIENT_URL` | Frontend URL(s) allowed by CORS. Comma-separate several, e.g. `http://localhost:5173,https://myapp.com` |
@@ -115,6 +144,7 @@ Configured in `backend/src/config/cors.js`:
 | Variable | Description |
 |---|---|
 | `VITE_API_URL` | Backend base URL, e.g. `http://localhost:5000/api` |
+| `VITE_API_HOST` | Alternative: only the backend host name, e.g. `task-manager-api.onrender.com` (set automatically on Render) |
 
 ## API reference
 

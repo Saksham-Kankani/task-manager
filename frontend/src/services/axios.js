@@ -3,8 +3,17 @@ import axios from 'axios';
 
 const TOKEN_KEY = 'token';
 
+// VITE_API_URL = full API URL (e.g. http://localhost:5000/api)
+// VITE_API_HOST = only the backend's host name (set automatically on Render)
+function getApiUrl() {
+  const { VITE_API_URL, VITE_API_HOST } = import.meta.env;
+  if (VITE_API_URL) return VITE_API_URL;
+  if (VITE_API_HOST) return `https://${VITE_API_HOST}/api`;
+  return 'http://localhost:5000/api';
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: getApiUrl(),
   headers: { 'Content-Type': 'application/json' },
 });
 

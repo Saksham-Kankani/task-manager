@@ -1,12 +1,11 @@
 // Run this once to create tables:  npm run db:init
-const fs = require('fs');
-const path = require('path');
+// (server.js also runs it automatically on startup)
 const pool = require('../src/config/db');
+const runMigrations = require('./migrate');
 
 async function initDatabase() {
-  const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   try {
-    await pool.query(sql);
+    await runMigrations(pool);
     console.log('Database tables created successfully');
   } catch (err) {
     console.error('Failed to create tables:', err.message);

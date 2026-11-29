@@ -29,12 +29,10 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1d
-      # Allow the frontend's URL in CORS
+      # The frontend's public URL, e.g. https://task-manager-web.onrender.com
+      # (sync: false = Render asks you for this value when you deploy)
       - key: CLIENT_URL
-        fromService:
-          type: web
-          name: task-manager-web
-          property: host
+        sync: false
 
   # Tier 1: Presentation (React static site)
   - type: web
@@ -49,8 +47,6 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      - key: VITE_API_HOST
-        fromService:
-          type: web
-          name: task-manager-api
-          property: host
+      # The API's public URL, e.g. https://task-manager-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false
